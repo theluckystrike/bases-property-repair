@@ -75,7 +75,7 @@ The free version scans, previews, makes restore copies and applies one pair of k
 
 Pro adds named rename maps with one or more key pairs, and the change journal with a guarded restore. To get it:
 
-1. Sponsor [theluckystrike on GitHub Sponsors](https://notemods.com/pro/go?p=bases-property-repair&s=readme) with $5 a month, or $15 once. Read the account and network conditions below.
+1. Sponsor [theluckystrike on GitHub Sponsors](https://notemods.com/pro/go?p=bases-property-repair&s=readme) with $9 a month, or $29 once. Read the account and network conditions below.
 2. In Obsidian, open the settings of Bases Property Repair and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
 
@@ -121,7 +121,3 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 ## Support
 
 Report bugs and feature requests in this repository's issues. Add your Obsidian version and, if possible, a small sample Base file.
-
-## Offline editor tools
-
-Browse 489 offline zero-cloud Open VSX extensions for Cursor, Windsurf, VSCodium, Trae, and VS Code at [vscode.zovo.one/open-vsx](https://vscode.zovo.one/open-vsx/). Direct `.vsix` sideload builds live on [GitHub Releases](https://github.com/theluckystrike/awesome-offline-vscode-cursor-tools/releases/tag/vsix-mirror-2026-12).
