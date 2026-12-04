@@ -38,6 +38,12 @@ export interface BasesPropertyRepairSettings {
 export const JOURNAL_MAX = 200;
 export const DEFAULT_FOLDER = 'Bases Property Repair/Restore copies';
 
+const PRO_CARD_FEATURES = [
+	'Save and reload named rename maps for recurring property cleanups',
+	'Apply multi-pair rename maps at once, including swapping two property keys safely',
+	'Browse the local change journal and run guarded one-click restore on unmodified files',
+];
+
 export const DEFAULT_SETTINGS: BasesPropertyRepairSettings = {
 	restoreFolder: DEFAULT_FOLDER,
 	maps: [],
@@ -93,7 +99,20 @@ export class BasesPropertyRepairSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
-			{ name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'bases-property-repair', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'bases-property-repair',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: PRO_CARD_FEATURES,
+					});
+				},
+			},
+			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
 			{
 				name: 'Restore copy folder',
 				desc: 'Vault folder for the restore copies. Apply puts a copy of each Base file here before it writes the file. Scans skip this folder.',

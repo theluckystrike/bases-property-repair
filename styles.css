@@ -102,3 +102,82 @@
 	flex-wrap: wrap;
 	justify-content: flex-start;
 }
+
+/* NoteMods Pro value card in settings */
+.pf-pro-value-card {
+	width: 100%;
+	padding: var(--size-4-3) var(--size-4-4);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+
+.pf-pro-value-card-headline {
+	margin: 0 0 var(--size-4-2);
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+}
+
+.pf-pro-value-card-detail,
+.pf-pro-value-card-price-lock,
+.pf-pro-value-card-activation-note {
+	margin: 0 0 var(--size-4-2);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.pf-pro-value-card-activation-note {
+	margin: var(--size-4-2) 0 0;
+	font-size: var(--font-ui-smaller);
+}
+
+.pf-pro-value-card-features {
+	margin: 0 0 var(--size-4-2);
+	padding-left: var(--size-4-5);
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+
+.pf-pro-value-card-features li {
+	margin-bottom: var(--size-2-1);
+}
+
+.pf-pro-value-card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-3);
+	margin-top: var(--size-4-3);
+}
+
+.pf-pro-value-card-cta-primary {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--size-4-1) var(--size-4-3);
+	border-radius: var(--radius-s);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	text-decoration: none;
+}
+
+.pf-pro-value-card-cta-primary:hover {
+	background: var(--interactive-accent-hover);
+	color: var(--text-on-accent);
+	text-decoration: none;
+}
+
+.pf-pro-value-card-cta,
+.pf-pro-value-card-brat {
+	font-size: var(--font-ui-small);
+	color: var(--text-accent);
+	text-decoration: none;
+}
+
+.pf-pro-value-card-cta:hover,
+.pf-pro-value-card-brat:hover {
+	color: var(--text-accent-hover);
+	text-decoration: underline;
+}
