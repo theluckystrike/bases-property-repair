@@ -51,7 +51,7 @@ function isPair(p: unknown): p is RenamePair {
 /** Clean folder path: no slashes at the ends, "/" and "" give the default. */
 export function cleanFolder(folder: unknown): string {
 	if (typeof folder !== 'string') return DEFAULT_FOLDER;
-	const p = normalizePath(folder.trim());
+	const p = normalizePath(folder.trim().replace(/\\/g, '/'));
 	return p === '/' || p === '' ? DEFAULT_FOLDER : p;
 }
 
@@ -60,7 +60,16 @@ export function normalizeSettings(saved: Partial<BasesPropertyRepairSettings> | 
 	const s = saved ?? {};
 	const maps = Array.isArray(s.maps) ? s.maps.filter((m): m is SavedMap => typeof m?.name === 'string' && Array.isArray(m.pairs) && m.pairs.every(isPair)) : [];
 	const journal = Array.isArray(s.journal)
-		? s.journal.filter((j): j is JournalEntry => ['time', 'path', 'copy', 'hash'].every((k) => typeof (j as unknown as Record<string, unknown>)?.[k] === 'string') && Array.isArray(j.pairs)).map((j) => ({ ...j, restored: j.restored === true }))
+		? s.journal
+				.filter(
+					(j): j is JournalEntry =>
+						typeof j === 'object' &&
+						j !== null &&
+						['time', 'path', 'copy', 'hash'].every((k) => typeof (j as unknown as Record<string, unknown>)[k] === 'string') &&
+						Array.isArray(j.pairs) &&
+						j.pairs.every(isPair),
+				)
+				.map((j) => ({ ...j, restored: j.restored === true }))
 		: [];
 	return {
 		restoreFolder: cleanFolder(s.restoreFolder),

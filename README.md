@@ -73,11 +73,13 @@ The plugin parses each Base file and writes it again with the YAML writer of Obs
 
 The free version scans, previews, makes restore copies and applies one pair of keys. It has no file limit.
 
-Pro adds named rename maps with one or more key pairs, and the change journal with a guarded restore. To get it:
+Pro adds named rename maps with one or more key pairs, and the change journal with a guarded restore. Follow these steps to turn Pro on.
 
-1. Sponsor [theluckystrike on GitHub Sponsors](https://notemods.com/pro/go?p=bases-property-repair&s=readme) with $9 a month, or $29 once. Read the account and network conditions below.
+1. Sponsor [theluckystrike on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565) with $29 once, or choose [$9 a month](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring). Read the account and network conditions below.
 2. In Obsidian, open the settings of Bases Property Repair and select "Sign in with GitHub".
 3. The plugin copies a code and opens github.com/login/device. Paste the code there and approve.
+
+Explore more free utilities at [NoteMods Tools](https://notemods.com/tools/) and grab the [NoteMods Starter Vault](https://notemods.com/starter-vault/).
 
 ## Settings
 
@@ -110,7 +112,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=bases-property-repair&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor once at https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565 or monthly at https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Bases Property Repair makes no network requests. Sign in uses the GitHub device flow. Bases Property Repair sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

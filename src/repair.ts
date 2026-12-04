@@ -181,9 +181,10 @@ export function hasComments(text: string): boolean {
 /** Plans the rename for the text of one .base file. */
 export function planBase(path: string, text: string, map: KeyMap): FilePlan {
 	const plan: FilePlan = { path, status: 'none', changes: [], notes: [], source: text };
+	const cleanText = text.startsWith('\uFEFF') ? text.slice(1) : text;
 	let root: unknown;
 	try {
-		root = parseYaml(text);
+		root = parseYaml(cleanText);
 	} catch (e) {
 		return { ...plan, status: 'skip', reason: `Invalid YAML: ${(e instanceof Error ? e.message : String(e)).split('\n')[0]}` };
 	}
@@ -199,7 +200,7 @@ export function planBase(path: string, text: string, map: KeyMap): FilePlan {
 	}
 	if (p.changes.length === 0) return { ...plan, notes: p.notes };
 	const notes = [...p.notes];
-	if (hasComments(text)) notes.push({ where: 'file', kind: 'comments', text: 'This file has YAML comments. Apply writes the file again without them.' });
+	if (hasComments(cleanText)) notes.push({ where: 'file', kind: 'comments', text: 'This file has YAML comments. Apply writes the file again without them.' });
 	return { ...plan, status: 'change', changes: p.changes, notes, output: stringifyYaml(next) };
 }
 
@@ -220,13 +221,14 @@ export interface ApplyResult {
 }
 
 function baseName(path: string): string {
-	const name = path.split('/').pop() ?? path;
+	const name = path.split(/[\\/]/).pop() ?? path;
 	return name.replace(/\.base$/i, '');
 }
 
 /** A free path for a restore copy: "<folder>/<name> <stamp>.base", then " 2", " 3" and on. */
 export function restorePath(store: Pick<Store, 'exists'>, folder: string, source: string, stamp: string): string {
-	const stem = `${folder ? folder + '/' : ''}${baseName(source)} ${stamp}`;
+	const cleanDir = folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+	const stem = `${cleanDir ? cleanDir + '/' : ''}${baseName(source)} ${stamp}`;
 	let path = `${stem}.base`;
 	for (let n = 2; store.exists(path); n++) path = `${stem} ${n}.base`;
 	return path;

@@ -13,15 +13,16 @@ const PRO_TICK_MS = 6 * 60 * 60 * 1000;
 
 export const PRO_LEAD = 'This is a pro feature.';
 
-/** "2026-10-13 101500" in local time, for restore copy names. */
+/** "2026-10-13 101500" in local time, for restore copy names. Falls back to now on an invalid Date. */
 export function fileStamp(d: Date): string {
+	const valid = Number.isNaN(d.getTime()) ? new Date() : d;
 	const p = (n: number) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+	return `${valid.getFullYear()}-${p(valid.getMonth() + 1)}-${p(valid.getDate())} ${p(valid.getHours())}${p(valid.getMinutes())}${p(valid.getSeconds())}`;
 }
 
 /** The rename map object of a list of pairs. */
 export function toMap(pairs: readonly RenamePair[]): Record<string, string> {
-	const map: Record<string, string> = {};
+	const map = Object.create(null) as Record<string, string>;
 	for (const p of pairs) map[p.from] = p.to;
 	return map;
 }
@@ -34,11 +35,14 @@ export default class BasesPropertyRepairPlugin extends Plugin {
 	/** The repair modal and the journal modal opened last. onunload closes them. */
 	modal: RepairModal | null = null;
 	journalModal: JournalModal | null = null;
+	private unloaded = false;
 
 	async onload(): Promise<void> {
+		this.unloaded = false;
 		// First: "What's new" reads its state before the settings load (packages/hello). It does not wait.
 		setupHello(this, WHATS_NEW);
 		await this.loadSettings();
+		if (this.unloaded) return;
 		// No request here: a request needs a GitHub sign in first (Settings, Pro, Sign in with GitHub).
 		const pro = createGitHubSponsors(this.app, this.manifest.id, SPONSORS, this);
 		pro.init();
@@ -70,13 +74,17 @@ export default class BasesPropertyRepairPlugin extends Plugin {
 			callback: () => void this.restoreLast(),
 		});
 		this.app.workspace.onLayoutReady(() => {
+			if (this.unloaded) return;
 			void pro.refresh();
 			this.registerInterval(window.setInterval(() => void pro.refresh(), PRO_TICK_MS));
 		});
 	}
 
 	onunload(): void {
+		this.unloaded = true;
 		this.closeModals();
+		this.pro = null;
+		this.settingTab = null;
 		resetPro();
 	}
 
@@ -107,7 +115,7 @@ export default class BasesPropertyRepairPlugin extends Plugin {
 
 	/** True when the path is inside the restore copy folder. */
 	inRestoreFolder(path: string): boolean {
-		return path.startsWith(this.settings.restoreFolder + '/');
+		return path.replace(/\\/g, '/').startsWith(this.settings.restoreFolder + '/');
 	}
 
 	/** The .base files of the vault outside the restore copy folder, sorted by path. Restore copies in the journal stay out too, also after a folder change. */

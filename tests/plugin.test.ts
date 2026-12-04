@@ -38,11 +38,28 @@ describe('settings', () => {
 		expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
 		expect(normalizeSettings({ restoreFolder: '/' }).restoreFolder).toBe(DEFAULT_FOLDER);
 		expect(normalizeSettings({ restoreFolder: ' Backups/Bases/ ' }).restoreFolder).toBe('Backups/Bases');
+		expect(normalizeSettings({ restoreFolder: 'Backups\\Bases\\' }).restoreFolder).toBe('Backups/Bases');
+		expect(
+			normalizeSettings({
+				journal: [{ time: '2026-01-01', path: 'a.base', copy: 'c.base', hash: '00000000', pairs: [null as never], restored: false }],
+			}).journal,
+		).toEqual([]);
 	});
 
-	it('stamps local time for restore copy names', () => {
+	it('stamps local time for restore copy names and guards against invalid Date', () => {
 		expect(fileStamp(new Date(2026, 9, 5, 7, 3, 9))).toBe('2026-10-05 070309');
+		expect(fileStamp(new Date(Number.NaN))).toMatch(/^\d{4}-\d{2}-\d{2} \d{6}$/);
 		expect(toMap([{ from: 'a', to: 'b' }])).toEqual({ a: 'b' });
+		expect(Object.getPrototypeOf(toMap([{ from: 'a', to: 'b' }]))).toBeNull();
+	});
+
+	it('recognizes Windows-style restore folder paths and cleans up on onunload', async () => {
+		const { plugin } = await setup();
+		expect(plugin.inRestoreFolder(`${DEFAULT_FOLDER.replace(/\//g, '\\')}\\Tasks.base`)).toBe(true);
+		plugin.onunload();
+		expect(plugin.pro).toBeNull();
+		expect(plugin.modal).toBeNull();
+		expect(plugin.journalModal).toBeNull();
 	});
 });
 

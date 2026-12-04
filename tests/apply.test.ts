@@ -48,4 +48,18 @@ describe('applyPlans guards', () => {
 		expect(textHash('abc')).not.toBe(textHash('abd'));
 		expect(textHash('')).toMatch(/^[0-9a-f]{8}$/);
 	});
+
+	it('handles UTF-8 BOM and CRLF in .base files while keeping exact source for stale guards', () => {
+		const bomCrlf = '\uFEFFviews:\r\n  - type: table\r\n    order:\r\n      - status\r\n';
+		const plan = planBase('Projects/Tasks.base', bomCrlf, { status: 'state' });
+		expect(plan.status).toBe('change');
+		expect(plan.source).toBe(bomCrlf);
+		expect(plan.output).toContain('state');
+	});
+
+	it('normalizes Windows backslashes and trailing slashes in restorePath', () => {
+		const none = { exists: () => false };
+		expect(restorePath(none, 'Backups\\Bases\\', 'Projects\\Tasks.base', 's')).toBe('Backups/Bases/Tasks s.base');
+		expect(restorePath(none, '/R/', 'a.base', 's')).toBe('R/a s.base');
+	});
 });
