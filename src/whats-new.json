@@ -1,10 +1,10 @@
 {
 	"id": "bases-property-repair",
 	"name": "Bases Property Repair",
-	"version": "1.1.6",
+	"version": "1.1.10",
 	"changes": [
-		"The Pro notice of Bases Property Repair now says that one payment turns on Pro in every NoteMods plugin.",
-		"The Pro notice for the change journal now has a Sponsor on GitHub button."
+		"Pressing Enter in the old or new property key field now starts a scan immediately.",
+		"Added descriptive accessibility labels to key inputs, announced scan and apply summaries with a polite status live region, and showed the checked file count on the Apply button."
 	],
 	"tip": "Rename the property in your notes first, then run 'Repair property references in base files' to update your bases.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Property Repair is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

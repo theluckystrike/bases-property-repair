@@ -52,7 +52,7 @@ export class RepairModal extends Modal {
 				.setDisabled(true)
 				.onClick(() => void this.apply());
 		});
-		this.msgEl = contentEl.createDiv({ cls: 'bpr-message' });
+		this.msgEl = contentEl.createDiv({ cls: 'bpr-message', attr: { role: 'status', 'aria-live': 'polite' } });
 		this.resultsEl = contentEl.createDiv({ cls: 'bpr-results' });
 		this.renderMaps();
 		this.renderPairs();
@@ -103,19 +103,28 @@ export class RepairModal extends Modal {
 		const el = this.pairsEl;
 		el.empty();
 		this.pairs.forEach((pair, i) => {
+			const suffix = this.pairs.length > 1 ? ` for pair ${i + 1}` : '';
 			const s = new Setting(el).setName(this.pairs.length > 1 ? `Pair ${i + 1}` : 'Rename').setClass('bpr-pair');
-			s.addText((t) =>
-				t
-					.setPlaceholder('Old key, for example status')
+			const onKeyDown = (event: KeyboardEvent) => {
+				if (event.key === 'Enter' && !this.scanButton.disabled) {
+					event.preventDefault();
+					void this.scan();
+				}
+			};
+			s.addText((t) => {
+				t.setPlaceholder('Old key, for example status')
 					.setValue(pair.from)
-					.onChange((v) => (pair.from = v)),
-			);
-			s.addText((t) =>
-				t
-					.setPlaceholder('New key, for example state')
+					.onChange((v) => (pair.from = v));
+				t.inputEl.setAttribute('aria-label', `Old property key${suffix}`);
+				t.inputEl.addEventListener('keydown', onKeyDown);
+			});
+			s.addText((t) => {
+				t.setPlaceholder('New key, for example state')
 					.setValue(pair.to)
-					.onChange((v) => (pair.to = v)),
-			);
+					.onChange((v) => (pair.to = v));
+				t.inputEl.setAttribute('aria-label', `New property key${suffix}`);
+				t.inputEl.addEventListener('keydown', onKeyDown);
+			});
 			if (this.pairs.length > 1)
 				s.addExtraButton((b) =>
 					b
@@ -134,6 +143,12 @@ export class RepairModal extends Modal {
 					this.renderPairs();
 				}),
 			);
+	}
+
+	private updateApplyButton(): void {
+		const count = this.checked.size;
+		this.applyButton.setDisabled(count === 0);
+		this.applyButton.setButtonText(count > 0 ? `Apply checked changes (${count})` : 'Apply checked changes');
 	}
 
 	async scan(): Promise<FilePlan[]> {
@@ -155,7 +170,7 @@ export class RepairModal extends Modal {
 			this.setState('error');
 		} finally {
 			this.scanButton.setDisabled(false);
-			this.applyButton.setDisabled(this.checked.size === 0);
+			this.updateApplyButton();
 		}
 		return this.plans;
 	}
@@ -168,13 +183,14 @@ export class RepairModal extends Modal {
 		} catch (e) {
 			this.msgEl.setText(e instanceof Error ? e.message : String(e));
 			this.setState('error');
-			this.applyButton.setDisabled(this.checked.size === 0);
+			this.updateApplyButton();
 			return [];
 		}
 		const written = this.results.filter((r) => r.status === 'written').length;
 		const msg = `Wrote ${written} of ${this.results.length} checked files.${written < this.results.length ? ' See the reasons below.' : ''}`;
 		new Notice(msg);
 		this.checked.clear();
+		this.updateApplyButton();
 		this.renderPlans();
 		this.msgEl.setText(msg);
 		this.setState('applied');
@@ -197,7 +213,7 @@ export class RepairModal extends Modal {
 				cb.addEventListener('change', () => {
 					if (cb.checked) this.checked.add(plan.path);
 					else this.checked.delete(plan.path);
-					this.applyButton.setDisabled(this.checked.size === 0);
+					this.updateApplyButton();
 				});
 			}
 			head.createSpan({ cls: 'bpr-path', text: plan.path });

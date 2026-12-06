@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import BasesPropertyRepairPlugin, { fileStamp, toMap } from '../src/main';
+import { RepairModal } from '../src/ui';
 import { PRO_UI, SPONSORS, bindPro, isPro, resetPro } from '../src/pro';
 import { DEFAULT_FOLDER, DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 import manifest from '../manifest.json';
@@ -160,5 +161,33 @@ describe('pro features', () => {
 	it('pro values match the reference', () => {
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, scope: 'read:user' });
 		expect(PRO_UI.priceText).toContain('$29 once or $9 a month');
+	});
+});
+
+describe('repair modal UX and accessibility', () => {
+	it('adds status live region, accessible key labels, Enter-to-scan, and live apply count', async () => {
+		const { app, plugin } = await setup();
+		const modal = new RepairModal(app as never, plugin);
+		modal.onOpen();
+		const msg = modal.contentEl.querySelector('.bpr-message');
+		expect(msg?.getAttribute('role')).toBe('status');
+		expect(msg?.getAttribute('aria-live')).toBe('polite');
+		const oldInput = modal.contentEl.querySelector('input[aria-label="Old property key"]') as HTMLInputElement;
+		const newInput = modal.contentEl.querySelector('input[aria-label="New property key"]') as HTMLInputElement;
+		expect(oldInput).not.toBeNull();
+		expect(newInput).not.toBeNull();
+		modal.pairs = [{ from: 'status', to: 'state' }];
+		newInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		const applyBtn = modal.contentEl.querySelector('.bpr-apply') as HTMLButtonElement;
+		expect(applyBtn).not.toBeNull();
+		expect(applyBtn.textContent).toBe('Apply checked changes (1)');
+		expect(applyBtn.disabled).toBe(false);
+		const checkbox = modal.contentEl.querySelector('.bpr-check') as HTMLInputElement;
+		checkbox.checked = false;
+		checkbox.dispatchEvent(new Event('change'));
+		expect(applyBtn.textContent).toBe('Apply checked changes');
+		expect(applyBtn.disabled).toBe(true);
+		modal.onClose();
 	});
 });
